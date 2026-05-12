@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 AU_KM = 149_597_870.7
+C_KM_S = 299_792.458
 
 # Rough circular-orbit assumptions
 EARTH_R_AU = 1.000000
@@ -181,6 +182,12 @@ def angle_between_from_sun(sun_xy, a_xy, b_xy):
     return math.acos(cosang)
 
 
+def light_time_text(distance_km):
+    light_seconds = distance_km / C_KM_S
+    light_minutes = light_seconds / 60.0
+    return f"{light_seconds:.1f}s, {light_minutes:.2f}min"
+
+
 def estimate_distance(image_path, annotate_path=None):
     img = cv2.imread(str(image_path))
 
@@ -236,7 +243,8 @@ def estimate_distance(image_path, annotate_path=None):
 
         text = (
             f"angle={math.degrees(theta):.1f} deg, "
-            f"d={d_au:.3f} AU = {d_km / 1e6:.1f}M km"
+            f"d={d_au:.3f} AU = {d_km / 1e6:.1f}M km, "
+            f"lt={light_time_text(d_km)}"
         )
 
         cv2.putText(
@@ -284,6 +292,7 @@ def main():
     print(f"Sun-centered Earth-Mars angle: {r['angle_deg']:.2f} deg")
     print(f"Estimated distance: {r['distance_au']:.4f} AU")
     print(f"Estimated distance: {r['distance_million_km']:.1f} million km")
+    print(f"Light time: {light_time_text(r['distance_km'])}")
 
     if args.annotate:
         print(f"Wrote annotation: {args.annotate}")
